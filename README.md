@@ -8,72 +8,61 @@
 
 [Intuz](https://www.intuz.com) helps organizations orchestrate AI, automation, and enterprise systems through scalable workflows. Our repository showcases proven implementations across healthcare, operations, customer support, document processing, sales, and back-office functions, enabling teams to accelerate automation initiatives without starting from scratch.
 
-[N8N Creator](https://n8n.io/creators/intuz/) · [AI Automation Service](https://www.intuz.com/ai-automation-services/) · [Custom AI Development](https://www.intuz.com/ai/) · [For Custom Workflow Automation](https://www.intuz.com/get-started/)
+[N8N Creator](https://n8n.io/creators/intuz/) · [Agentic AI Solution](https://www.intuz.com/ai-agents-for-business-automation/) · [AI Chatbot Development](https://www.intuz.com/ai-agents-for-business-automation/) · [For Custom Workflow Automation](https://www.intuz.com/get-started/)
 
-# Automate a 'Chat with your PDF' Bot on Telegram with Google Gemini & Pinecone
-
-This n8n template from Intuz provides a complete solution to run a **Chat with your PDF** assistant on Telegram.
-
-Users upload a PDF to your bot; the workflow ingests the document, stores searchable embeddings in Pinecone, and answers follow-up questions with Google Gemini using retrieval-augmented generation (RAG)—so replies stay grounded in the uploaded file.
+# Route and categorize Gmail emails to Slack with Llama 3 via OpenRouter
 
 ## Quick overview
 
-- **Telegram** is the chat interface for uploads and Q&A.
-- **Google Gemini** generates answers from retrieved context.
-- **Pinecone** holds vector embeddings for fast, relevant chunk retrieval.
+This n8n template from Intuz provides a complete and automated solution to transform your team’s inbox management.
 
-## Who’s this workflow for?
-
-- Teams that need internal document Q&A without a custom app
-- Support and ops teams sharing policy or product PDFs
-- Consultants and agencies delivering client-specific knowledge bots
-- Anyone building a lightweight RAG assistant on messaging
+It acts as an intelligent agent that reads incoming Gmail messages, uses AI to determine their category, and automatically routes them to the correct Slack channel—even creating new channels on the fly for new topics.
 
 ## How it works
 
-1. **Telegram trigger:** A user messages your bot—typically uploading a PDF or asking a question after a document is indexed.
+1. **Monitor new emails:** The workflow continuously checks a specified Gmail account for new, unread emails. It automatically filters out spam, drafts, and duplicates.
 
-2. **PDF ingestion:** The workflow extracts text from the PDF, splits it into chunks, and creates embeddings suitable for vector search.
+2. **AI categorization:** Each new email’s subject and body are sent to an AI model (Llama 3 via OpenRouter). The AI analyzes the content and assigns a category based on a predefined list (e.g., sales, marketing, accounts, internal).
 
-3. **Store in Pinecone:** Chunks and embeddings are written to your Pinecone index (often keyed by user, session, or document ID so multiple uploads stay organized).
+3. **Find or create Slack channel:** The workflow checks your Slack workspace to see if a channel corresponding to the AI’s category already exists (e.g., `#sales`).
 
-4. **Question handling:** When the user asks a question, the workflow embeds the query, retrieves the most relevant chunks from Pinecone, and passes them to Gemini as context.
-
-5. **Reply on Telegram:** Gemini’s answer is sent back to the user in Telegram, grounded in the retrieved PDF content rather than generic model knowledge.
+4. **Route the email:**
+   - **If the channel exists:** The workflow posts a formatted summary of the email, a link to the original message in Gmail, and a “Reply” button directly into the existing channel.
+   - **If the channel does NOT exist:** The workflow automatically creates a new public channel (e.g., `#new-category`), invites a designated user, and then posts the email summary.
 
 ## Setup
 
-### 1. Telegram
+### Gmail configuration
 
-- Create a bot via [BotFather](https://t.me/BotFather) and copy the bot token.
-- Connect the token in your Telegram trigger / Telegram nodes in n8n.
-- Activate the workflow and use the webhook URL n8n provides (Telegram must reach your n8n instance).
+In the **Capture Gmail Event** (Gmail Trigger) node, connect your Gmail account using OAuth2 credentials.
 
-### 2. Google Gemini
+### OpenRouter AI configuration
 
-- Connect your Google Gemini (Vertex AI / API) credentials in the Gemini chat model and embedding nodes.
-- Confirm your project has the models enabled that this workflow uses.
+In the **OpenRouter Chat Model** node, create a new credential and add your OpenRouter API key.
 
-### 3. Pinecone
+### Slack configuration
 
-- Create a Pinecone account and index with dimensions that match your embedding model.
-- Add your Pinecone API key and set the index name (and namespace, if used) in the Pinecone nodes.
+1. **Create a Slack App:** Go to [api.slack.com/apps](https://api.slack.com/apps), create a new app, and install it to your workspace.
+2. **Set permissions:** In your app’s **OAuth & Permissions** settings, add the following Bot Token Scopes:
+   - `channels:read`
+   - `channels:manage`
+   - `chat:write`
+   - `groups:write`
+   - `users:read`
+   
+   Reinstall the app to your workspace after adding them.
+3. **Get Bot Token:** Copy the **Bot User OAuth Token** (it starts with `xoxb-`).
+4. **Connect in n8n:** In all Slack nodes in the workflow, create a new credential and paste this Bot Token.
+5. **Set user to invite:** In the **Invite a user to a channel** node, replace the placeholder User ID (`U0A6ULM7CGK`) with the Slack Member ID of the user you want to be automatically invited to new channels.
 
-### 4. LangChain nodes (if used)
-
-- This workflow may use `@n8n/n8n-nodes-langchain`. On self-hosted n8n, ensure that package is installed.
-
-### 5. Activate
-
-- Save the workflow, toggle **Active**, and test by uploading a sample PDF and asking a question only answered in that file.
+Save the workflow and toggle the **Active** switch to ON. Your intelligent email routing system is now live!
 
 ## Requirements
 
-- **n8n:** Cloud or self-hosted instance reachable by Telegram webhooks.
-- **Telegram Bot Token:** From BotFather.
-- **Google Cloud / Gemini:** API access for chat and (if separate) embeddings.
-- **Pinecone:** Index configured for your embedding size.
-- **PDFs:** Text-based PDFs work best; scanned images may need OCR added separately.
+- **n8n instance & required nodes:** An active n8n account (Cloud or self-hosted). This workflow uses the official n8n LangChain integration (`@n8n/n8n-nodes-langchain`). If you are using a self-hosted version of n8n, please ensure this package is installed.
+- **Gmail account:** An active Gmail account with API access enabled.
+- **Slack workspace & app:** A Slack workspace where you have permission to install apps. A Slack App with a Bot Token that has the scopes listed above.
+- **OpenRouter account:** An account with OpenRouter to access various AI models like Llama 3. You will need an API key.
 
 ## FAQ
 
@@ -81,16 +70,16 @@ Users upload a PDF to your bot; the workflow ingests the document, stores search
 Yes. It's an open-source n8n workflow published by Intuz — copy the workflow JSON from this repo and import it into your own n8n instance at no cost.
 
 **Do I need a paid n8n plan to run this?**
-No. It runs on n8n's free self-hosted Community Edition or on n8n Cloud. You'll need your own Telegram, Gemini, and Pinecone credentials, not a specific n8n pricing tier.
+No. It runs on n8n's free self-hosted Community Edition or on n8n Cloud. You'll need your own Gmail, OpenRouter, and Slack credentials, not a specific n8n pricing tier.
 
-**Can users chat with any PDF they send?**
-Yes, for documents processed by the ingestion path in this workflow. Each upload is chunked and indexed in Pinecone; questions use retrieved chunks so answers reflect that PDF's content.
+**How does it decide which Slack channel to route a message to?**
+An AI step (Llama 3 via OpenRouter) reads and categorizes each incoming Gmail message, then the workflow routes a summary of it to the matching Slack channel—or creates that channel if it doesn’t exist yet.
 
 ## Related n8n templates from Intuz
 
-- [Automate data extraction from faxes & PDFs using Google Gemini and Google Sheets](https://github.com/Intuz-production/AI-Document-Data-Extraction)
-- [Review contract risks and route approvals with Google Drive, OpenAI, and Gmail](https://github.com/Intuz-production/Legal-document-review-automation)
-- [Route Gmail Emails to Slack Channels Using AI](https://github.com/Intuz-production/AI-Powered-Gmail-to-Slack-Email-Routing)
+- [Hyper-personalize email outreach with AI, Gmail, and Google Sheets](https://github.com/Intuz-production/Cold-Email-Personalization-Automation)
+- [AI-Powered Support Ticket Triage and Routing](https://github.com/Intuz-production/AI-Support-Ticket-Triage-Routing-Automation)
+- [Send pre-meeting Slack briefings using Google Calendar, Notion, GitHub, and Jira](https://github.com/Intuz-production/AI-meeting-assistant)
 
 [See all of Intuz's free n8n templates](https://www.intuz.com/n8n-workflow-automation-templates/)
 

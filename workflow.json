@@ -4,7 +4,7 @@
     "instanceId": "a5925672c1c1d5613a7bfd347269edc98458b5a7e08f0bf7445ee5349c8e0d91",
     "templateCredsSetupCompleted": true
   },
-  "name": "Gmail-to-Slack Email Automation",
+  "name": "Route and categorize Gmail emails to Slack with Llama 3 via OpenRouter",
   "tags": [],
   "nodes": [
     {
